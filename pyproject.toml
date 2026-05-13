@@ -1,0 +1,27 @@
+[project]
+name = "integration-service"
+version = "0.1.0"
+description = "Unified integration service for third-party platform callbacks"
+readme = "README.md"
+authors = [
+    { name = "mx94", email = "maxinohnono@hotmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.12",
+    "httpx>=0.28.1",
+    "python-dotenv>=1.1.1",
+    "uvicorn[standard]>=0.34.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.13,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]

@@ -1,0 +1,41 @@
+services:
+  integration-service:
+    build:
+      context: .
+    image: integration-service:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      HERMES_API_SERVER_URL: ${HERMES_API_SERVER_URL:-http://host.docker.internal:8642/v1/chat/completions}
+      COZE_VERIFICATION_TOKEN: ${COZE_VERIFICATION_TOKEN:?required}
+      HERMES_API_SERVER_KEY: ${HERMES_API_SERVER_KEY:?required}
+      HERMES_API_SERVER_MODEL: ${HERMES_API_SERVER_MODEL:-hermes-agent}
+      HERMES_SESSION_KEY: ${HERMES_SESSION_KEY:-user:mx94}
+      COZE_DEFAULT_SESSION_ID: ${COZE_DEFAULT_SESSION_ID:-coze:default}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${INTEGRATION_HOST_PORT:-18010}:8000"
+    networks:
+      - default
+      - traefik-proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.integration-api.entrypoints=websecure"
+      - "traefik.http.routers.integration-api.rule=Host(`${INTEGRATION_API_DOMAIN:?required}`) && PathPrefix(`/api/integration`)"
+      - "traefik.http.routers.integration-api.service=integration-api"
+      - "traefik.http.routers.integration-api.tls=true"
+      - "traefik.http.routers.integration-api.tls.certresolver=le"
+      - "traefik.http.services.integration-api.loadbalancer.server.port=8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\" >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+networks:
+  traefik-proxy:
+    external: true
+    name: traefik_proxy
